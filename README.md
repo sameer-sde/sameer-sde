@@ -138,7 +138,7 @@ The model reaches **86% recall and 74% precision** on held-out data.
 
 [<img src="https://raw.githubusercontent.com/sameer-sde/leadline/main/docs/banner.png" alt="Leadline: the latest safe day to order long-lead equipment" width="100%"/>](https://youtu.be/bxzKSafjegQ)
 
-**What I built.** An agent that reads vendor quotes and equipment manuals, then works out the latest safe day to order data center equipment and what waiting costs. Each value is checked against the exact sentence in the source PDF before it is used. If something isn't supported, it says so. Built for the Kaya AI Grand Challenge.
+**What we built (team of four).** An agent that reads vendor quotes and equipment manuals, then works out the latest safe day to order data center equipment and what waiting costs. Each value is checked against the exact sentence in the source PDF before it is used. If something isn't supported, it says so. Built for the Kaya AI Grand Challenge.
 
 | What I measured | Result |
 |---|---|
