@@ -20,7 +20,7 @@
 - 🎓 3rd-year Computer Science student at Osmania University, Hyderabad (2024–2028)
 - 🔬 Independently found **2 real bugs in LMCache** with my own testing tool, Phantom
 - 📦 Published a Python package: `pip install phantom-kv`
-- 📄 Wrote 2 technical papers, on LLM cache testing and on quantization
+- 📄 Wrote 2 technical papers, on LLM cache testing and on quantization, with a third on crash recovery in draft
 - 🛒 Founder of **[Flock](https://www.flockgrocery.in)**, group grocery buying for housing societies
 - 🤝 **Open to software engineering internships**
 
@@ -33,7 +33,7 @@ Every number links to the place where you can check it.
 | Result | Project | Proof |
 |---|---|---|
 | **2 real bugs** found in LMCache, and both proposed fixes tested | Phantom | [Comment on #6106](https://github.com/LMCache/LMCache/pull/6106#issuecomment-6950649098) · [Comment on #6540](https://github.com/LMCache/LMCache/pull/6540#issuecomment-6950628749) |
-| **180 answers** interrupted by crashes and freezes, **0 changed** | Revenant | [Results](https://github.com/sameer-sde/revenant#results-at-a-glance) · [Crash test](https://github.com/sameer-sde/revenant/blob/main/router/crash_test.py) |
+| **180 answers** interrupted by real crashes and freezes, **0 changed** | Revenant | [Results](https://github.com/sameer-sde/revenant#results-at-a-glance) · [Crash test](https://github.com/sameer-sde/revenant/blob/main/router/crash_test.py) |
 | **48K requests/s** with varied inputs, **71K** when cached | Sentinel | [Benchmark report](https://github.com/sameer-sde/sentinel/blob/main/bench/RESULTS.md) |
 | **+61% throughput**, from 11,657 to 18,769 requests/s | Rate Limiter | [Before](https://github.com/sameer-sde/ratelimit/blob/main/benchmarks/results_before_tuning.txt) · [After](https://github.com/sameer-sde/ratelimit/blob/main/benchmarks/results_after_tuning.txt) |
 | **105 of 105** corrupted claims stopped | Leadline | [Evaluation](https://github.com/sameer-sde/leadline/tree/main/eval) |
@@ -72,20 +72,24 @@ Both bugs had already been reported upstream. Phantom found them independently, 
 
 <img src="https://raw.githubusercontent.com/sameer-sde/revenant/main/docs/demo.gif" alt="Worker 1 is killed in the middle of an answer and worker 2 finishes it" width="100%"/>
 
-*Worker 1 is killed after 100 tokens. Worker 2 continues 3.6 seconds later, and the finished answer matches one with no crash.*
+*Worker 1 is killed after 100 tokens. Worker 2 continues 0.5 seconds later, and the finished answer matches one with no crash.*
 
 **The problem.** When an LLM server dies mid-answer, another one can rebuild its memory and continue. But tiny rounding differences can send the answer down another path, with no error to show for it.
 
-**What I built.** A C++ engine and a Go router that keep answering when workers are killed or frozen, plus experiments on when recovered answers change and why.
+**What I built.** A C++ engine and a Go router that keep answers exact when a worker is killed or frozen, or when the router itself dies. The key is keeping the shape of the computation the same: moved to a different batch, even a perfect copy of the lost state changed 42 of 60 answers.
+
+**What I learned.** Simulated crashes exposed a real bug in my own design: two requests with the same key could share a cache. I fixed it, then planted six bugs on purpose to check that the simulation would catch them. It caught all six.
 
 | What I measured | Result |
 |---|---|
-| Answers cut off by real kills and freezes | **180, with 0 changed** |
+| Answers cut off by really killing or freezing workers and the router | **180, with 0 changed** |
+| Simulated crashes, over 9,000 scenarios | **49,362 answers, 0 wrong** |
+| The same idea on an NVIDIA T4 | One-by-one replay changed **0 of 20** answers, one-pass recovery 5 of 20 |
 | Median pause for answers of up to 400 tokens | **7.7 s down to 1.3 s** with cache copies on a standby |
 | Answers changed by the simple one-pass recovery | 47 of 76, which is why the method matters |
-| Tests | 205 |
+| Tests | 215 in Python |
 
-💻 [Code](https://github.com/sameer-sde/revenant) · 📐 [Design](https://github.com/sameer-sde/revenant/blob/main/docs/DESIGN.md) · 📓 [Dev log](https://github.com/sameer-sde/revenant/blob/main/docs/DEVLOG.md)
+💻 [Code](https://github.com/sameer-sde/revenant) · 📄 [Paper (draft)](https://github.com/sameer-sde/revenant/blob/main/docs/paper/revenant.pdf) · 🎬 [Router crash demo](https://github.com/sameer-sde/revenant/blob/main/docs/demo_router.gif) · 📐 [Design](https://github.com/sameer-sde/revenant/blob/main/docs/DESIGN.md) · 📓 [Dev log](https://github.com/sameer-sde/revenant/blob/main/docs/DEVLOG.md)
 
 ---
 
